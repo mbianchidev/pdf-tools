@@ -259,7 +259,7 @@ Tests use generated or synthetic fixtures only. Do not add customer or personal 
 ### GitHub Actions
 
 The `Tests` workflow runs on pull requests targeting `main`, including drafts and
-subsequent commits, and on pushes to `main`. Backend Tests, Frontend Checks, HTML Converter
+subsequent commits, and on pushes to `main`, unless only Markdown changed. Backend Tests, Frontend Checks, HTML Converter
 Checks, and Docker Compose Build run independently; a successful container build
 does not replace any test or dependency audit. The Compose build remains
 cache-disabled.
