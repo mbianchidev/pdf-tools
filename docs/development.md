@@ -271,5 +271,9 @@ each job still performs its normal locked installation or Maven build.
 Browser checks use Chromium's headless shell, with two Playwright workers for the
 frontend suite. CI installs it with
 `npx playwright install --with-deps --only-shell chromium`; local headed debugging
-still requires the full browser from `npx playwright install chromium`. GitHub's
-managed CodeQL setup and repository review requirements are unchanged.
+still requires the full browser from `npx playwright install chromium`.
+
+CodeQL runs from `.github/workflows/codeql.yml` on pull requests, pushes to
+`main` and weekly, and skips changes that touch only Markdown. Keep GitHub's
+default CodeQL setup off: it cannot filter by path, and GitHub rejects this
+workflow's results while it is on.
