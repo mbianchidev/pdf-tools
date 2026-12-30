@@ -54,7 +54,6 @@ A modern, production-ready React application for PDF manipulation with a clean, 
 | Vite | 8.x | Build tool |
 | react-pdf | latest | PDF rendering |
 | react-router-dom | 7.x | Routing |
-| axios | latest | HTTP client |
 | framer-motion | latest | Animations |
 | lucide-react | latest | Icons |
 
@@ -191,7 +190,7 @@ New tools communicate through `/api/v1/jobs`; legacy pages continue to use
 
 ```javascript
 // pdfService.js
-import axios from 'axios';
+import { requestBlob, requestJson } from './http';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/pdf';
 
