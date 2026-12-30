@@ -1,13 +1,12 @@
-import axios from 'axios';
+import { requestBlob, requestJson } from './http';
 
 // Use environment variable or default to production setup (nginx proxy)
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/pdf';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api/pdf').replace(/\/+$/, '');
 
-// Create axios instance without Content-Type header
-// Axios will automatically set multipart/form-data with boundary for FormData
-const api = axios.create({
-  baseURL: API_BASE_URL,
-});
+// The browser sets the multipart Content-Type and its boundary for FormData.
+const postForm = (endpoint, body) => requestJson(`${API_BASE_URL}${endpoint}`, { method: 'POST', body });
+
+const downloadFile = (filename) => requestBlob(`${API_BASE_URL}/download/${filename}`);
 
 // Helper function to perform operation and then download the result
 const performOperationAndDownload = async (endpoint, formData, originalFilename) => {
@@ -17,19 +16,14 @@ const performOperationAndDownload = async (endpoint, formData, originalFilename)
   }
   
   // First, call the operation endpoint to get the result with filename
-  const operationResponse = await api.post(endpoint, formData);
-  const result = operationResponse.data;
+  const result = await postForm(endpoint, formData);
   
   if (!result.success) {
     throw new Error(result.message || 'Operation failed');
   }
   
   // Then download the file using the filename from the result
-  const downloadResponse = await api.get(`/download/${result.outputFilename}`, {
-    responseType: 'blob',
-  });
-  
-  return downloadResponse.data;
+  return downloadFile(result.outputFilename);
 };
 
 export const pdfService = {
@@ -54,18 +48,14 @@ export const pdfService = {
     formData.append('originalFilename', file.name);
     
     // Legacy split returns one ZIP artifact.
-    const operationResponse = await api.post('/split', formData);
-    const result = operationResponse.data;
+    const result = await postForm('/split', formData);
     
     if (!result.success) {
       throw new Error(result.message || 'Operation failed');
     }
     
-    const downloadResponse = await api.get(`/download/${result.outputFilename}`, {
-      responseType: 'blob',
-    });
     return {
-      blob: downloadResponse.data,
+      blob: await downloadFile(result.outputFilename),
       filenames: [result.outputFilename],
       message: result.message,
     };
@@ -113,12 +103,7 @@ export const pdfService = {
   },
 
   // Download file
-  download: async (filename) => {
-    const response = await api.get(`/download/${filename}`, {
-      responseType: 'blob',
-    });
-    return response.data;
-  },
+  download: downloadFile,
 };
 
 // Helper function to trigger file download

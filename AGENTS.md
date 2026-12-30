@@ -89,7 +89,6 @@ pdf-tools/
 | Vite | 8.x | Build tool |
 | react-pdf | latest | PDF rendering |
 | react-router-dom | 7.x | Routing |
-| axios | latest | HTTP client |
 | framer-motion | latest | Animations |
 | lucide-react | latest | Icons |
 
